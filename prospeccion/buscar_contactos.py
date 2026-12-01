@@ -149,6 +149,11 @@ def adivinar(toks, razon=""):
         titulo = norm(" ".join(re.findall(r"<title[^>]*>(.*?)</title>", cuerpo, re.S | re.I)))
         texto = norm(re.sub(r"<[^>]+>", " ", cuerpo[:200000]))
         ok = any(t in titulo for t in toks) or sum(texto.count(t) for t in toks) >= 2
+        df = dominio(final)
+        if not coincide(df, toks):
+            ok = False  # redirigio a otro dominio
+        if ok and not df.endswith(".ar") and not re.search(r"argentina|buenos aires|caba|\+54|\(011\)|\b011\b", texto):
+            ok = False  # un .com sin rastro de Argentina suele ser otra empresa con el mismo nombre
         if not ok:
             print(f"   {d} existe pero no menciona a la empresa")
         if ok:
@@ -230,6 +235,9 @@ def procesar(emp):
     try:
         cuerpo, final = pedir(web)
         d = dominio(final) or d
+        texto_home = norm(re.sub(r"<[^>]+>", " ", cuerpo[:200000]))
+        if not coincide(d, toks) or (not d.endswith(".ar") and not re.search(r"argentina|buenos aires|caba|\+54|\(011\)", texto_home)):
+            return {"web": "", "estado": "web dudosa (otra empresa)"}
         encontrados += mails_de(cuerpo, d)
         links = []
         for h in re.findall(r'href="([^"#]+)"', cuerpo):
