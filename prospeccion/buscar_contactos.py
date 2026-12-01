@@ -122,15 +122,20 @@ def adivinar(toks, razon=""):
             candidatos.append(base + tld)
     for d in candidatos:
         try:
-            cuerpo, final = pedir("https://" + d, timeout=12)
-        except Exception:
+            cuerpo, final = pedir("https://" + d, timeout=20)
+        except Exception as ex1:
             try:
-                cuerpo, final = pedir("http://" + d, timeout=12)
-            except Exception:
+                cuerpo, final = pedir("http://" + d, timeout=20)
+            except Exception as ex2:
+                if "Name or service" not in str(ex2) and "nodename" not in str(ex2):
+                    print(f"   {d}: {ex2}")
                 continue
         titulo = norm(" ".join(re.findall(r"<title[^>]*>(.*?)</title>", cuerpo, re.S | re.I)))
         texto = norm(re.sub(r"<[^>]+>", " ", cuerpo[:200000]))
-        if any(t in titulo for t in toks) or sum(texto.count(t) for t in toks) >= 2:
+        ok = any(t in titulo for t in toks) or sum(texto.count(t) for t in toks) >= 2
+        if not ok:
+            print(f"   {d} existe pero no menciona a la empresa")
+        if ok:
             if not NO_EMPRESA.search(dominio(final)):
                 return f"{urllib.parse.urlparse(final).scheme}://{urllib.parse.urlparse(final).netloc}/"
     return ""
@@ -150,7 +155,25 @@ def coincide(d, toks):
     return any(t in b or (len(b) >= 5 and b in t) for t in toks)
 
 
+def cf_decode(hexa):
+    try:
+        k = int(hexa[:2], 16)
+        return "".join(chr(int(hexa[i:i + 2], 16) ^ k) for i in range(2, len(hexa), 2))
+    except ValueError:
+        return ""
+
+
+def desofuscar(texto):
+    """Mails escondidos por Cloudflare, entidades HTML y formas tipo 'info [at] dominio'."""
+    texto = html.unescape(texto)
+    extra = [cf_decode(h) for h in re.findall(r'data-cfemail="([0-9a-fA-F]+)"', texto)]
+    extra += [cf_decode(h) for h in re.findall(r"email-protection#([0-9a-fA-F]+)", texto)]
+    texto = re.sub(r"\s*(\[|\()\s*(at|arroba)\s*(\]|\))\s*", "@", texto, flags=re.I)
+    return texto + " " + " ".join(extra)
+
+
 def mails_de(texto, d):
+    texto = desofuscar(texto)
     b = base_dominio(d)
     out = []
     for m in RE_MAIL.findall(texto):
@@ -197,7 +220,11 @@ def procesar(emp):
             u = urllib.parse.urljoin(final, html.unescape(h))
             if dominio(u) == d and CONTACTO.search(u) and u not in links:
                 links.append(u)
-        for u in links[:4]:
+        for camino in ("contacto", "contacto/", "contact", "contactenos", "nosotros"):
+            u = urllib.parse.urljoin(final, "/" + camino)
+            if u not in links:
+                links.append(u)
+        for u in links[:8]:
             try:
                 encontrados += [m for m in mails_de(pedir(u)[0], d) if m not in encontrados]
             except Exception:
