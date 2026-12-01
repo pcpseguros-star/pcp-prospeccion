@@ -29,7 +29,8 @@ from datetime import date
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, "datos")
 SALIDA = os.path.join(DATOS, "contactos_web.csv")
-CAMPOS = ["cuit", "razon_social", "web", "email", "como", "estado", "fecha"]
+CAMPOS = ["cuit", "razon_social", "web", "email", "como", "telefono", "whatsapp", "estado", "fecha", "version"]
+VERSION = "2"  # 2 = tambien busca telefono y WhatsApp
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -206,6 +207,50 @@ def mails_de(texto, d):
     return out
 
 
+RE_TEL_HREF = re.compile(r'href="tel:([^"]+)"', re.I)
+RE_WA = re.compile(r"(?:wa\.me/|api\.whatsapp\.com/send\?phone=|whatsapp\.com/send\?phone=)\+?(\d{10,15})", re.I)
+RE_TEL_TXT = re.compile(r"(?<![\d/.-])(?:\+?54[\s.-]?)?(?:9[\s.-]?)?(?:\(?0?(?:11|[2368]\d{1,3})\)?[\s.-]?)?(?:15[\s.-]?)?\d{3,4}[\s.-]\d{4}(?![\d/.-])"
+                        r"|0800[\s.-]?\d{3}[\s.-]?\d{4}|0810[\s.-]?\d{3}[\s.-]?\d{4}")
+
+
+def tel_valido(t):
+    dig = re.sub(r"\D", "", t)
+    if dig.startswith("0800") or dig.startswith("0810"):
+        return len(dig) == 11
+    if dig.startswith("54"):
+        dig = dig[2:]
+    if dig.startswith("9"):
+        dig = dig[1:]
+    if dig.startswith("0"):
+        dig = dig[1:]
+    # numero argentino completo: 10 digitos (caracteristica + abonado); 8 = fijo de AMBA sin 11
+    if len(dig) == 8 and not dig.startswith(("15", "0")):
+        return True
+    return len(dig) == 10 and not re.fullmatch(r"(\d)\1+", dig)
+
+
+def telefonos_de(cuerpo):
+    cuerpo = html.unescape(cuerpo)
+    tels, was = [], []
+    for t in RE_TEL_HREF.findall(cuerpo):
+        t = urllib.parse.unquote(t).strip()
+        if tel_valido(t) and t not in tels:
+            tels.append(t)
+    for w in RE_WA.findall(cuerpo):
+        if w not in was:
+            was.append(w)
+    texto = re.sub(r"<script.*?</script>|<style.*?</style>", " ", cuerpo, flags=re.S | re.I)
+    texto = re.sub(r"<[^>]+>", " ", texto)
+    for m in RE_TEL_TXT.finditer(texto):
+        t = re.sub(r"\s+", " ", m.group(0)).strip()
+        contexto = texto[max(0, m.start() - 40):m.start()].lower()
+        if re.search(r"cuit|cuil|dni|cbu|iva|ib\b|ingresos brutos|habilitaci|resoluci|disposici|n[°º]", contexto):
+            continue
+        if tel_valido(t) and t not in tels:
+            tels.append(t)
+    return tels, was
+
+
 def preferido(mails):
     for pref in ("info@", "contacto@", "ventas@", "comercial@", "administracion@", "consultas@", "clientes@"):
         for m in mails:
@@ -232,6 +277,13 @@ def procesar(emp):
         return {"estado": "sin web propia"}
     d = dominio(web)
     encontrados = []
+    tels, was = [], []
+
+    def sumar_tels(cuerpo):
+        t, w = telefonos_de(cuerpo)
+        tels.extend(x for x in t if x not in tels)
+        was.extend(x for x in w if x not in was)
+
     try:
         cuerpo, final = pedir(web)
         d = dominio(final) or d
@@ -239,6 +291,7 @@ def procesar(emp):
         if not coincide(d, toks) or (not d.endswith(".ar") and not re.search(r"argentina|buenos aires|caba|\+54|\(011\)", texto_home)):
             return {"web": "", "estado": "web dudosa (otra empresa)"}
         encontrados += mails_de(cuerpo, d)
+        sumar_tels(cuerpo)
         links = []
         for h in re.findall(r'href="([^"#]+)"', cuerpo):
             u = urllib.parse.urljoin(final, html.unescape(h))
@@ -250,19 +303,22 @@ def procesar(emp):
                 links.append(u)
         for u in links[:8]:
             try:
-                encontrados += [m for m in mails_de(pedir(u)[0], d) if m not in encontrados]
+                pagina = pedir(u)[0]
+                encontrados += [m for m in mails_de(pagina, d) if m not in encontrados]
+                sumar_tels(pagina)
             except Exception:
                 pass
     except Exception as ex:
         print(f"   no se pudo abrir {web}: {ex}")
+    extra = {"telefono": " / ".join(tels[:2]), "whatsapp": " / ".join(was[:2])}
     if encontrados:
-        return {"web": web, "email": preferido(encontrados), "como": "publicado en su web", "estado": "ok"}
+        return {"web": web, "email": preferido(encontrados), "como": "publicado en su web", "estado": "ok", **extra}
     time.sleep(2)
     for url, texto in buscar_web(f"{d} email contacto"):
         ms = mails_de(texto, d)
         if ms:
-            return {"web": web, "email": preferido(ms), "como": "dominio propio; hallado en buscador", "estado": "ok"}
-    return {"web": web, "estado": "web sin mail publicado"}
+            return {"web": web, "email": preferido(ms), "como": "dominio propio; hallado en buscador", "estado": "ok", **extra}
+    return {"web": web, "estado": "web sin mail publicado", **extra}
 
 
 def main():
@@ -285,7 +341,9 @@ def main():
                 return -float(e.get("monto_total") or 0)
             except ValueError:
                 return 0
-        lote = sorted([e for e in empresas if e["cuit"] not in previos], key=monto)[: args.limite]
+        # pendientes: nunca buscadas o buscadas con la version vieja (sin telefono)
+        lote = sorted([e for e in empresas if previos.get(e["cuit"], {}).get("version") != VERSION],
+                      key=lambda e: (e["cuit"] in previos, monto(e)))[: args.limite]
 
     hoy = date.today().isoformat()
     bloqueos = 0
@@ -296,20 +354,23 @@ def main():
             r = {"estado": f"error: {ex}"[:120]}
             bloqueos += 1
         fila = {"cuit": e["cuit"], "razon_social": e["razon_social"], "web": r.get("web", ""),
-                "email": r.get("email", ""), "como": r.get("como", ""), "estado": r["estado"], "fecha": hoy}
+                "email": r.get("email", ""), "como": r.get("como", ""), "telefono": r.get("telefono", ""),
+                "whatsapp": r.get("whatsapp", ""), "estado": r["estado"], "fecha": hoy, "version": VERSION}
         previos[e["cuit"]] = fila
-        print(f"{i:>3}. {e['razon_social'][:40]:<40} {fila['estado']:<24} {fila['web']:<35} {fila['email']}")
+        print(f"{i:>3}. {e['razon_social'][:40]:<40} {fila['estado']:<24} {fila['web']:<35} {fila['email']:<30} {fila['telefono']} {fila['whatsapp']}")
         if bloqueos >= 5:
             print("Demasiados errores seguidos; corto la corrida.", file=sys.stderr)
             break
         time.sleep(4)
 
     with open(SALIDA, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=CAMPOS)
+        w = csv.DictWriter(f, fieldnames=CAMPOS, extrasaction="ignore")
         w.writeheader()
         w.writerows(previos.values())
     ok = sum(1 for e in lote if previos.get(e["cuit"], {}).get("estado") == "ok")
-    print(f"\nResumen: {len(lote)} buscadas, {ok} con mail, bloqueos {bloqueos}")
+    con_tel = sum(1 for e in lote if previos.get(e["cuit"], {}).get("telefono"))
+    con_wa = sum(1 for e in lote if previos.get(e["cuit"], {}).get("whatsapp"))
+    print(f"\nResumen: {len(lote)} buscadas, {ok} con mail, {con_tel} con telefono, {con_wa} con WhatsApp, bloqueos {bloqueos}")
 
 
 if __name__ == "__main__":
