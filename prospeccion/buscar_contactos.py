@@ -43,7 +43,9 @@ NO_EMPRESA = re.compile(
     r"duckduckgo|bing\.com|w20argentina|infobae|clarin|lanacion|cronista|edu\.ar|org\.ar", re.I)
 SIGLAS = {"sa", "srl", "sas", "saic", "sacif", "saicfi", "sacifi", "ute", "ut", "sh", "s", "a", "r", "l",
           "de", "del", "la", "las", "los", "el", "y", "e", "en", "argentina", "arg", "sociedad",
-          "anonima", "responsabilidad", "limitada", "cia", "compania", "grupo"}
+          "anonima", "responsabilidad", "limitada", "cia", "compania", "grupo",
+          "laboratorio", "laboratorios", "drogueria", "industrial", "servicios", "medica", "medical",
+          "comercial", "distribuidora", "ingenieria", "tecnica", "tecnicas", "hospitalaria"}
 CONTACTO = re.compile(r"contact|nosotros|empresa|about|quienes", re.I)
 
 
@@ -76,6 +78,62 @@ def buscar(q):
     if not res and ("anomaly" in cuerpo.lower() or "captcha" in cuerpo.lower()):
         raise RuntimeError("DuckDuckGo pidio verificacion (bloqueo)")
     return res
+
+
+def buscar_bing(q):
+    cuerpo, _ = pedir("https://www.bing.com/search?" + urllib.parse.urlencode({"q": q, "setlang": "es", "cc": "AR"}))
+    res = []
+    for m in re.finditer(r'<li class="b_algo"(.*?)</li>', cuerpo, re.S):
+        bloque = m.group(1)
+        a = re.search(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"', bloque)
+        if not a:
+            continue
+        texto = re.sub(r"<[^>]+>", " ", html.unescape(bloque))
+        res.append((html.unescape(a.group(1)), re.sub(r"\s+", " ", texto)))
+    return res
+
+
+MOTOR = {"nombre": "duckduckgo"}
+
+
+def buscar_web(q):
+    """Usa DuckDuckGo y, si bloquea, Bing."""
+    if MOTOR["nombre"] == "duckduckgo":
+        try:
+            return buscar(q)
+        except RuntimeError:
+            print("   DuckDuckGo bloqueo: paso a Bing")
+            MOTOR["nombre"] = "bing"
+    return buscar_bing(q)
+
+
+LEGALES = {"sa", "srl", "sas", "saic", "sacif", "saicfi", "sacifi", "ute", "ut", "sh", "s", "a", "r", "l",
+           "sociedad", "anonima", "responsabilidad", "limitada", "y", "de", "del", "la", "el", "los", "las"}
+
+
+def adivinar(toks, razon=""):
+    """Prueba dominios armados con el nombre (nombre.com.ar, nombre.com) y confirma que la pagina hable de la empresa."""
+    candidatos = []
+    juntos = "".join(toks[:2])
+    completos = [t for t in re.split(r"[^a-z0-9]+", norm(razon)) if t and t not in LEGALES]
+    bases = [juntos, toks[0], "".join(completos[:2]), "".join(completos[:3])]
+    for base in dict.fromkeys(b for b in bases if len(b) >= 4):
+        for tld in (".com.ar", ".com"):
+            candidatos.append(base + tld)
+    for d in candidatos:
+        try:
+            cuerpo, final = pedir("https://" + d, timeout=12)
+        except Exception:
+            try:
+                cuerpo, final = pedir("http://" + d, timeout=12)
+            except Exception:
+                continue
+        titulo = norm(" ".join(re.findall(r"<title[^>]*>(.*?)</title>", cuerpo, re.S | re.I)))
+        texto = norm(re.sub(r"<[^>]+>", " ", cuerpo[:200000]))
+        if any(t in titulo for t in toks) or sum(texto.count(t) for t in toks) >= 2:
+            if not NO_EMPRESA.search(dominio(final)):
+                return f"{urllib.parse.urlparse(final).scheme}://{urllib.parse.urlparse(final).netloc}/"
+    return ""
 
 
 def dominio(url):
@@ -117,8 +175,8 @@ def procesar(emp):
     toks = tokens(razon)
     if not toks:
         return {"estado": "sin nombre buscable"}
-    resultados = buscar(razon + " Argentina")
-    web = ""
+    web = adivinar(toks, razon)
+    resultados = [] if web else buscar_web(razon + " Argentina")
     for url, texto in resultados:
         d = dominio(url)
         if not d or NO_EMPRESA.search(d):
@@ -149,7 +207,7 @@ def procesar(emp):
     if encontrados:
         return {"web": web, "email": preferido(encontrados), "como": "publicado en su web", "estado": "ok"}
     time.sleep(2)
-    for url, texto in buscar(f"{d} email contacto"):
+    for url, texto in buscar_web(f"{d} email contacto"):
         ms = mails_de(texto, d)
         if ms:
             return {"web": web, "email": preferido(ms), "como": "dominio propio; hallado en buscador", "estado": "ok"}
@@ -185,14 +243,13 @@ def main():
             r = procesar(e)
         except Exception as ex:
             r = {"estado": f"error: {ex}"[:120]}
-            if "bloqueo" in str(ex):
-                bloqueos += 1
+            bloqueos += 1
         fila = {"cuit": e["cuit"], "razon_social": e["razon_social"], "web": r.get("web", ""),
                 "email": r.get("email", ""), "como": r.get("como", ""), "estado": r["estado"], "fecha": hoy}
         previos[e["cuit"]] = fila
         print(f"{i:>3}. {e['razon_social'][:40]:<40} {fila['estado']:<24} {fila['web']:<35} {fila['email']}")
-        if bloqueos >= 3:
-            print("DuckDuckGo esta bloqueando las consultas; corto la corrida.", file=sys.stderr)
+        if bloqueos >= 5:
+            print("Demasiados errores seguidos; corto la corrida.", file=sys.stderr)
             break
         time.sleep(4)
 
@@ -200,7 +257,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=CAMPOS)
         w.writeheader()
         w.writerows(previos.values())
-    ok = sum(1 for e in lote if previos[e["cuit"]]["estado"] == "ok")
+    ok = sum(1 for e in lote if previos.get(e["cuit"], {}).get("estado") == "ok")
     print(f"\nResumen: {len(lote)} buscadas, {ok} con mail, bloqueos {bloqueos}")
 
 
