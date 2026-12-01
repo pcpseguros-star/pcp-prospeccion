@@ -21,6 +21,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -58,10 +59,23 @@ def tokens(razon):
     return [t for t in re.split(r"[^a-z0-9]+", norm(razon)) if len(t) >= 4 and t not in SIGLAS]
 
 
+import ssl
+SIN_VERIFICAR = ssl.create_default_context()
+SIN_VERIFICAR.check_hostname = False
+SIN_VERIFICAR.verify_mode = ssl.CERT_NONE
+
+
 def pedir(url, data=None, timeout=20):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept-Language": "es-AR,es;q=0.9"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(1_500_000).decode("utf-8", "ignore"), r.geturl()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read(1_500_000).decode("utf-8", "ignore"), r.geturl()
+    except urllib.error.URLError as ex:
+        # muchas webs argentinas tienen la cadena del certificado incompleta: solo leemos paginas publicas
+        if "CERTIFICATE_VERIFY_FAILED" not in str(ex):
+            raise
+        with urllib.request.urlopen(req, timeout=timeout, context=SIN_VERIFICAR) as r:
+            return r.read(1_500_000).decode("utf-8", "ignore"), r.geturl()
 
 
 def buscar(q):
@@ -116,7 +130,9 @@ def adivinar(toks, razon=""):
     candidatos = []
     juntos = "".join(toks[:2])
     completos = [t for t in re.split(r"[^a-z0-9]+", norm(razon)) if t and t not in LEGALES]
-    bases = [juntos, toks[0], "".join(completos[:2]), "".join(completos[:3])]
+    bases = [juntos, "".join(completos[:2]), "".join(completos[:3])]
+    if len(toks) == 1:  # un nombre generico solo ("rayos") lleva a otra empresa
+        bases.append(toks[0])
     for base in dict.fromkeys(b for b in bases if len(b) >= 4):
         for tld in (".com.ar", ".com"):
             candidatos.append(base + tld)
