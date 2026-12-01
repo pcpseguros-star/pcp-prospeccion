@@ -1,6 +1,10 @@
 name: Buscar contactos (web y mail)
 
 on:
+  # Todos los dias habiles a la medianoche de Argentina (03:00 UTC): busca 80 empresas nuevas por monto.
+  # GitHub a veces demora horas los disparos programados; igual queda listo antes de la tarea de Claude.
+  schedule:
+    - cron: "0 3 * * 1-5"
   workflow_dispatch:
     inputs:
       cuits:
@@ -33,7 +37,7 @@ jobs:
           python-version: "3.12"
 
       - name: Buscar web y mail
-        run: python prospeccion/buscar_contactos.py --cuits "${{ github.event.inputs.cuits }}" --limite "${{ github.event.inputs.limite || '50' }}"
+        run: python prospeccion/buscar_contactos.py --cuits "${{ github.event.inputs.cuits }}" --limite "${{ github.event.inputs.limite || '80' }}"
 
       - name: Guardar resultados en el repositorio
         run: |
