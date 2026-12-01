@@ -1,11 +1,252 @@
 {
  "fecha": "2026-12-01",
- "buscadas_en_esta_corrida": 0,
- "con_web": 0,
- "web_confianza_alta": 0,
- "con_email": 0,
- "con_telefono": 0,
- "creditos_tavily_usados": 0,
- "total_en_base": 237,
- "detalle": []
+ "buscadas_en_esta_corrida": 147,
+ "con_web": 137,
+ "web_confianza_alta": 89,
+ "con_email": 106,
+ "con_telefono": 125,
+ "creditos_tavily_usados": 202,
+ "total_en_base": 384,
+ "detalle": [
+  {
+   "razon_social": "JUAN CARLOS SAVINO",
+   "web": "",
+   "confianza_web": "",
+   "email": "",
+   "telefono": "",
+   "como_se_leyo": "sin web encontrada"
+  },
+  {
+   "razon_social": "LA MANTOVANA DE SERVICIOS GENERALES S.A.",
+   "web": "",
+   "confianza_web": "",
+   "email": "",
+   "telefono": "",
+   "como_se_leyo": "sin web encontrada"
+  },
+  {
+   "razon_social": "NTT DATA ARGENTINA S.A.",
+   "web": "https://tavily.com/",
+   "confianza_web": "baja",
+   "email": "support@tavily.com",
+   "telefono": "141642829",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "Stark Solution S.R.L.",
+   "web": "https://www.starksolution.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@starksolution.com.ar",
+   "telefono": "",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "BINIT S.R.L.",
+   "web": "https://binit.tech/",
+   "confianza_web": "alta",
+   "email": "info@binit.tech",
+   "telefono": "",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "ROBERTO LUCAS ARIZA",
+   "web": "https://www.copigmza.org.ar/",
+   "confianza_web": "baja",
+   "email": "info@copigmza.org.ar",
+   "telefono": "+54 0261 4239178",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "ARGUS DIAGNOSTICO MEDICO S.A.",
+   "web": "https://argus.com.ar/",
+   "confianza_web": "alta",
+   "email": "",
+   "telefono": "+541140148900",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "Keko S.A.",
+   "web": "https://kekoar.com/",
+   "confianza_web": "alta",
+   "email": "info@kekoapp.com",
+   "telefono": "715941921",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "SUCESION DE LUIS ALBERTO SUAREZ",
+   "web": "https://w20argentina.com/",
+   "confianza_web": "baja",
+   "email": "",
+   "telefono": "",
+   "como_se_leyo": "lectura Tavily"
+  },
+  {
+   "razon_social": "SUPPLIER ARGENTINA S.A.",
+   "web": "https://www.fostersupplier.com/",
+   "confianza_web": "alta",
+   "email": "info@fostersupplier.com",
+   "telefono": "2545352419",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "STORING INSUMOS MEDICOS S.R.L.",
+   "web": "https://storingmedical.com/",
+   "confianza_web": "alta",
+   "email": "info@storingmedical.com",
+   "telefono": "+54 011 5314 0507",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "DROFAST S.R.L.",
+   "web": "https://drofast.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@drofast.com.ar",
+   "telefono": "+54 (011) 2072.0188",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "GRUPO EFIA SRL",
+   "web": "https://grupoefia.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@bioefia.com.ar",
+   "telefono": "11 3898 2245",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "AUDISONIC SA",
+   "web": "https://www.audisonicsa.com.ar/",
+   "confianza_web": "alta",
+   "email": "recepcion@audisonicsa.com.ar",
+   "telefono": "+541148117343",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "ORL MED S.A.",
+   "web": "https://tavily.com/",
+   "confianza_web": "baja",
+   "email": "support@tavily.com",
+   "telefono": "141642829",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "FIBERQUIL SRL",
+   "web": "https://fibercomsrl.com.ar/",
+   "confianza_web": "media",
+   "email": "admin@fibercomsrl.com.ar",
+   "telefono": "(0381) 156 3928",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "LOGISTICAL SA",
+   "web": "https://www.globalports.com.ar/",
+   "confianza_web": "baja",
+   "email": "info@globalports.com.ar",
+   "telefono": "11 66513444",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "VIA GRAPHIC S.A.",
+   "web": "https://graphicsa.com.ar/",
+   "confianza_web": "alta",
+   "email": "",
+   "telefono": "",
+   "como_se_leyo": "lectura Tavily"
+  },
+  {
+   "razon_social": "COLCAR MERBUS S.A.",
+   "web": "https://www.colcarmerbus.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@colcarmerbus.com.ar",
+   "telefono": "0237-469-9000",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "DATCO S.A.",
+   "web": "https://grupodatco.com/",
+   "confianza_web": "alta",
+   "email": "legales@grupodatco.com",
+   "telefono": "0870-0891",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "ARGENTINA MEDICAL PRODUCTS SRL.",
+   "web": "https://equipamiento-medico.net/",
+   "confianza_web": "media",
+   "email": "info@equipamiento-medico.net",
+   "telefono": "26712162",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "FEMANI MEDICAL S.A.",
+   "web": "https://femanimedical.com.ar/",
+   "confianza_web": "alta",
+   "email": "administraci%c3%b3n@femani.com.ar",
+   "telefono": "1732055000",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "GRUPO LAS HERAS S.A.",
+   "web": "https://grupolasheras.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@grupolasheras.com.ar",
+   "telefono": "//42728365",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "CAVEGO S.A.",
+   "web": "https://cavego.ar/",
+   "confianza_web": "alta",
+   "email": "cavego@cavego.ar",
+   "telefono": "136975926315",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "VIAJES APOLO S.R.L",
+   "web": "https://www.viajesapolo.com.ar/",
+   "confianza_web": "alta",
+   "email": "reservas@viajesapolo.com.ar",
+   "telefono": "145112319340",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "BENCEN SA",
+   "web": "https://bencen.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@bencen.com.ar",
+   "telefono": "56610231",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "NEXT PRINT S.A.",
+   "web": "https://www.nexprint.com.ar/",
+   "confianza_web": "alta",
+   "email": "ventas@nexprint.com.ar",
+   "telefono": "+54 (358) 470-1207",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "Jabimco S.R.L.",
+   "web": "https://jabimco.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@jabimco.com.ar",
+   "telefono": "(011) 2111-8606",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "Coverline sa",
+   "web": "https://www.coverline.com.ar/",
+   "confianza_web": "alta",
+   "email": "",
+   "telefono": "172347073656",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "Universidad Tecnológica Nacional",
+   "web": "https://tavily.com/",
+   "confianza_web": "baja",
+   "email": "support@tavily.com",
+   "telefono": "141642829",
+   "como_se_leyo": "web directa"
+  }
+ ]
 }
