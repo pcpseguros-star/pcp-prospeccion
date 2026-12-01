@@ -50,10 +50,19 @@ def cuit_limpio(x):
 csv.field_size_limit(sys.maxsize)
 
 
-def bajar(url):
+def bajar(url, intentos=6):
+    import time
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=1500) as r:
-        return r.read()
+    for i in range(intentos):
+        try:
+            with urllib.request.urlopen(req, timeout=1500) as r:
+                return r.read()
+        except Exception as ex:  # el CDN de la Ciudad a veces responde 503
+            if i == intentos - 1:
+                raise
+            espera = 60 * (i + 1)
+            print(f"Fallo la descarga ({ex}); reintento en {espera} s")
+            time.sleep(espera)
 
 
 def num(x):
