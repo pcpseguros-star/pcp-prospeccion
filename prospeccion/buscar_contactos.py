@@ -1,0 +1,208 @@
+"""
+Busca la web propia y un mail de contacto de cada empresa, sin navegador ni APIs pagas.
+
+1. Busca la razon social en DuckDuckGo (version HTML).
+2. Elige el primer resultado cuyo dominio coincide con el nombre de la empresa
+   (descarta directorios, redes sociales y portales).
+3. Entra a la web y a sus paginas de contacto / nosotros y junta los mails
+   del mismo dominio.
+4. Si la web no publica mail, busca "<dominio> email" y acepta solo mails de ese dominio.
+
+Uso:
+    python prospeccion/buscar_contactos.py --cuits 30639277115,30707416528
+    python prospeccion/buscar_contactos.py --limite 100     (las que faltan, por monto)
+Salida: datos/contactos_web.csv (se actualiza, no se pisa lo anterior)
+"""
+import argparse
+import csv
+import html
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.parse
+import urllib.request
+from datetime import date
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATOS = os.path.join(RAIZ, "datos")
+SALIDA = os.path.join(DATOS, "contactos_web.csv")
+CAMPOS = ["cuit", "razon_social", "web", "email", "como", "estado", "fecha"]
+
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+RE_MAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+MAIL_BASURA = re.compile(r"sentry|wixpress|ejemplo|example|misitio|tudominio|domain\.com|jane\.doe|john\.doe|"
+                         r"noreply|no-reply|denuncia|rrhh|cv@|empleo|trabaja|\.png$|\.jpg$|\.webp$|\.gif$|\.svg$", re.I)
+NO_EMPRESA = re.compile(
+    r"linkedin|facebook|instagram|twitter|x\.com|youtube|tiktok|wikipedia|mercadolibre|google|"
+    r"indicadores\.ar|dateas|cuitonline|datok|dnb\.com|zoominfo|emis\.com|paginasamarillas|"
+    r"todosnegocios|firmania|guiaempresas|argentino\.com|granguia|portal-industrial|veritradecorp|"
+    r"buenosairescompras|gob\.ar|boletinoficial|scribd|panjiva|prospeo|contactout|deepenrich|"
+    r"duckduckgo|bing\.com|w20argentina|infobae|clarin|lanacion|cronista|edu\.ar|org\.ar", re.I)
+SIGLAS = {"sa", "srl", "sas", "saic", "sacif", "saicfi", "sacifi", "ute", "ut", "sh", "s", "a", "r", "l",
+          "de", "del", "la", "las", "los", "el", "y", "e", "en", "argentina", "arg", "sociedad",
+          "anonima", "responsabilidad", "limitada", "cia", "compania", "grupo"}
+CONTACTO = re.compile(r"contact|nosotros|empresa|about|quienes", re.I)
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", str(s or "").lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def tokens(razon):
+    return [t for t in re.split(r"[^a-z0-9]+", norm(razon)) if len(t) >= 4 and t not in SIGLAS]
+
+
+def pedir(url, data=None, timeout=20):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept-Language": "es-AR,es;q=0.9"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read(1_500_000).decode("utf-8", "ignore"), r.geturl()
+
+
+def buscar(q):
+    """Devuelve [(url, texto)] de DuckDuckGo HTML."""
+    cuerpo, _ = pedir("https://html.duckduckgo.com/html/", urllib.parse.urlencode({"q": q, "kl": "ar-es"}).encode())
+    res = []
+    for m in re.finditer(r'class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>(.*?)(?=class="result__a"|$)', cuerpo, re.S):
+        href = html.unescape(m.group(1))
+        u = re.search(r"uddg=([^&]+)", href)
+        if u:
+            href = urllib.parse.unquote(u.group(1))
+        texto = re.sub(r"<[^>]+>", " ", html.unescape(m.group(2) + " " + m.group(3)))
+        res.append((href, re.sub(r"\s+", " ", texto)))
+    if not res and ("anomaly" in cuerpo.lower() or "captcha" in cuerpo.lower()):
+        raise RuntimeError("DuckDuckGo pidio verificacion (bloqueo)")
+    return res
+
+
+def dominio(url):
+    d = urllib.parse.urlparse(url).netloc.lower()
+    return d[4:] if d.startswith("www.") else d
+
+
+def base_dominio(d):
+    return d.split(".")[0]
+
+
+def coincide(d, toks):
+    b = norm(base_dominio(d)).replace("-", "")
+    return any(t in b or (len(b) >= 5 and b in t) for t in toks)
+
+
+def mails_de(texto, d):
+    b = base_dominio(d)
+    out = []
+    for m in RE_MAIL.findall(texto):
+        m = m.lower().strip(".")
+        if MAIL_BASURA.search(m):
+            continue
+        if base_dominio(m.split("@")[1]) == b and m not in out:
+            out.append(m)
+    return out
+
+
+def preferido(mails):
+    for pref in ("info@", "contacto@", "ventas@", "comercial@", "administracion@", "consultas@", "clientes@"):
+        for m in mails:
+            if m.startswith(pref):
+                return m
+    return mails[0] if mails else ""
+
+
+def procesar(emp):
+    razon = emp["razon_social"]
+    toks = tokens(razon)
+    if not toks:
+        return {"estado": "sin nombre buscable"}
+    resultados = buscar(razon + " Argentina")
+    web = ""
+    for url, texto in resultados:
+        d = dominio(url)
+        if not d or NO_EMPRESA.search(d):
+            continue
+        if coincide(d, toks):
+            web = f"{urllib.parse.urlparse(url).scheme}://{urllib.parse.urlparse(url).netloc}/"
+            break
+    if not web:
+        return {"estado": "sin web propia"}
+    d = dominio(web)
+    encontrados = []
+    try:
+        cuerpo, final = pedir(web)
+        d = dominio(final) or d
+        encontrados += mails_de(cuerpo, d)
+        links = []
+        for h in re.findall(r'href="([^"#]+)"', cuerpo):
+            u = urllib.parse.urljoin(final, html.unescape(h))
+            if dominio(u) == d and CONTACTO.search(u) and u not in links:
+                links.append(u)
+        for u in links[:4]:
+            try:
+                encontrados += [m for m in mails_de(pedir(u)[0], d) if m not in encontrados]
+            except Exception:
+                pass
+    except Exception as ex:
+        print(f"   no se pudo abrir {web}: {ex}")
+    if encontrados:
+        return {"web": web, "email": preferido(encontrados), "como": "publicado en su web", "estado": "ok"}
+    time.sleep(2)
+    for url, texto in buscar(f"{d} email contacto"):
+        ms = mails_de(texto, d)
+        if ms:
+            return {"web": web, "email": preferido(ms), "como": "dominio propio; hallado en buscador", "estado": "ok"}
+    return {"web": web, "estado": "web sin mail publicado"}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cuits", default="")
+    ap.add_argument("--limite", type=int, default=50)
+    args = ap.parse_args()
+
+    empresas = list(csv.DictReader(open(os.path.join(DATOS, "caba_empresas.csv"), encoding="utf-8")))
+    previos = {}
+    if os.path.exists(SALIDA):
+        previos = {r["cuit"]: r for r in csv.DictReader(open(SALIDA, encoding="utf-8"))}
+
+    if args.cuits:
+        pedidos = set(re.sub(r"\D", "", c) for c in args.cuits.split(","))
+        lote = [e for e in empresas if e["cuit"] in pedidos]
+    else:
+        def monto(e):
+            try:
+                return -float(e.get("monto_total") or 0)
+            except ValueError:
+                return 0
+        lote = sorted([e for e in empresas if e["cuit"] not in previos], key=monto)[: args.limite]
+
+    hoy = date.today().isoformat()
+    bloqueos = 0
+    for i, e in enumerate(lote, 1):
+        try:
+            r = procesar(e)
+        except Exception as ex:
+            r = {"estado": f"error: {ex}"[:120]}
+            if "bloqueo" in str(ex):
+                bloqueos += 1
+        fila = {"cuit": e["cuit"], "razon_social": e["razon_social"], "web": r.get("web", ""),
+                "email": r.get("email", ""), "como": r.get("como", ""), "estado": r["estado"], "fecha": hoy}
+        previos[e["cuit"]] = fila
+        print(f"{i:>3}. {e['razon_social'][:40]:<40} {fila['estado']:<24} {fila['web']:<35} {fila['email']}")
+        if bloqueos >= 3:
+            print("DuckDuckGo esta bloqueando las consultas; corto la corrida.", file=sys.stderr)
+            break
+        time.sleep(4)
+
+    with open(SALIDA, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=CAMPOS)
+        w.writeheader()
+        w.writerows(previos.values())
+    ok = sum(1 for e in lote if previos[e["cuit"]]["estado"] == "ok")
+    print(f"\nResumen: {len(lote)} buscadas, {ok} con mail, bloqueos {bloqueos}")
+
+
+if __name__ == "__main__":
+    main()
