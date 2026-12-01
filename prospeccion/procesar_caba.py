@@ -30,9 +30,9 @@ URL = (
     "https://cdn.buenosaires.gob.ar/datosabiertos/datasets/"
     "ministerio-de-economia-y-finanzas/buenos-aires-compras/bac_anual.csv"
 )
-DURACION_MINIMA_DIAS = 365
+DURACION_MINIMA_DIAS = 0  # sin filtro de plazo: todo contrato adjudicado cuenta (decision 01/12/2026)
 ANIOS_SOSPECHOSO = 15
-CATEGORIAS = {"services": "Servicios", "works": "Obras"}
+CATEGORIAS = {"services": "Servicios", "works": "Obras", "goods": "Bienes"}
 SALIDA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "datos")
 
 RE_AWARD = re.compile(r"^awards/(\d+)/(.+)$")
@@ -199,14 +199,10 @@ def main():
         cat = (info or {}).get("categoria", "")
         if not info:
             sin_categoria += 1
-        if cat and cat not in CATEGORIAS:
-            descartes["bienes u otra categoria"] += 1
-            continue
-        if ev["dias"] < DURACION_MINIMA_DIAS:
-            descartes["plazo menor a 1 anio"] += 1
-            continue
-        if not ev["vencimiento"] or ev["vencimiento"] < hoy:
-            descartes["vencido o sin vencimiento"] += 1
+        # Sin filtros de categoria, plazo ni vencimiento: toda empresa con un contrato
+        # adjudicado esta en actividad (decision de Leandro, 01/12/2026).
+        if not ev["cuit"] or len(ev["cuit"]) != 11:
+            descartes["sin CUIT valido"] += 1
             continue
         clave = (ev["ocid"], ev["id"], ev["cuit"])
         if clave in vistos:
@@ -215,7 +211,7 @@ def main():
         contratos.append({
             "cuit": ev["cuit"],
             "razon_social": ev["razon_social"],
-            "categoria": CATEGORIAS.get(cat, "Sin dato"),
+            "categoria": CATEGORIAS.get(cat, cat or "Sin dato"),
             "rubro": (info or {}).get("rubro", ""),
             "objeto": ev["objeto"] or (info or {}).get("titulo", ""),
             "organismo": (info or {}).get("organismo", ""),
@@ -238,7 +234,7 @@ def main():
         e = empresas.setdefault(c["cuit"], {
             "cuit": c["cuit"], "razon_social": c["razon_social"],
             "contratos_vigentes": 0, "monto_total": 0.0,
-            "proximo_vencimiento": c["vencimiento"], "ultimo_vencimiento": c["vencimiento"],
+            "proximo_vencimiento": "", "ultimo_vencimiento": "", "ultima_adjudicacion": "",
             "rubros": set(), "organismos": set(), "objetos": set(),
             "ejemplo_objeto": c["objeto"], "link_fuente": c["link_fuente"],
             "contacto_nombre": "", "email": "", "telefono": "", "web": "",
@@ -248,8 +244,13 @@ def main():
         })
         e["contratos_vigentes"] += 1
         e["monto_total"] += c["monto"]
-        e["proximo_vencimiento"] = min(e["proximo_vencimiento"], c["vencimiento"])
-        e["ultimo_vencimiento"] = max(e["ultimo_vencimiento"], c["vencimiento"])
+        v = c["vencimiento"]
+        if v and v >= hoy:  # proximo vencimiento: solo contratos que siguen vigentes
+            e["proximo_vencimiento"] = min(e["proximo_vencimiento"] or v, v)
+        if v:
+            e["ultimo_vencimiento"] = max(e["ultimo_vencimiento"], v)
+        if c["fecha_adjudicacion"]:
+            e["ultima_adjudicacion"] = max(e["ultima_adjudicacion"], c["fecha_adjudicacion"])
         if c["rubro"]:
             e["rubros"].add(c["rubro"])
         if c["organismo"]:
@@ -265,7 +266,7 @@ def main():
     for e in empresas.values():
         e["rubros"] = " | ".join(sorted(e["rubros"]))
         e["organismos"] = " | ".join(sorted(e["organismos"]))
-        e["objetos"] = " || ".join(sorted(e["objetos"]))[:4000]
+        e["objetos"] = " || ".join(sorted(e["objetos"]))[:1500]
         e["monto_total"] = round(e["monto_total"], 2)
         for k, v in contactos.get(e["cuit"], {}).items():
             e[k] = v
@@ -294,7 +295,7 @@ def main():
         "adjudicaciones_y_contratos_leidos": len(evidencias),
         "sin_datos_de_llamado": sin_categoria,
         "descartados": dict(descartes),
-        "filtro": f"servicios u obras, {DURACION_MINIMA_DIAS} dias o mas, vigente al {hoy}",
+        "filtro": f"todo contrato adjudicado (bienes, servicios y obras), sin minimo de plazo; corrida {hoy}",
         "contratos_que_pasan_el_filtro": len(contratos),
         "empresas_distintas": len(filas_empresas),
         "empresas_con_email": sum(1 for e in filas_empresas if e["email"]),

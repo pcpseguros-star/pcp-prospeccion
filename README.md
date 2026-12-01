@@ -7,7 +7,7 @@ Motor de detección de empresas proveedoras del Estado con contratos largos y vi
 Los días 1 y 16 de cada mes, una tarea automática de GitHub:
 
 1. Baja el archivo anual de compras de la Ciudad de Buenos Aires (Buenos Aires Compras, formato OCDS).
-2. Se queda con los contratos de **servicios u obras** de **365 días o más** que **siguen vigentes**.
+2. Se queda con **todos los contratos adjudicados** (bienes, servicios y obras), sin mínimo de plazo: si una empresa tiene un contrato con el Estado, está en actividad.
 3. Guarda los resultados en la carpeta `datos/`.
 
 Después, un escenario de Make lee `datos/caba_empresas.csv` y lo carga en la planilla como empresas en estado **detectada**.

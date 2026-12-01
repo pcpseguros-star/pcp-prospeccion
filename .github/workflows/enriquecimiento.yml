@@ -37,7 +37,7 @@ jobs:
       - name: Buscar web, mail y telefono
         env:
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-        run: python prospeccion/enriquecer.py --limite "${{ github.event.inputs.limite || '0' }}"
+        run: python prospeccion/enriquecer.py --limite "${{ github.event.inputs.limite || '150' }}"
 
       - name: Guardar resultados en el repositorio
         run: |
