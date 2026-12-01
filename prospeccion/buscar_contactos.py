@@ -214,6 +214,8 @@ RE_TEL_TXT = re.compile(r"(?<![\d/.-])(?:\+?54[\s.-]?)?(?:9[\s.-]?)?(?:\(?0?(?:1
 
 
 def tel_valido(t):
+    if re.fullmatch(r"\s*(19|20)\d\d\s*[-–/]\s*(19|20)\d\d\s*", t):
+        return False  # rango de anios, no telefono
     dig = re.sub(r"\D", "", t)
     if dig.startswith("0800") or dig.startswith("0810"):
         return len(dig) == 11
@@ -259,9 +261,15 @@ def preferido(mails):
     return mails[0] if mails else ""
 
 
+RE_SOCIEDAD = re.compile(r"\b(s\.?\s?a\.?|s\.?r\.?l\.?|s\.?a\.?s\.?|s\.?a\.?i\.?c|sacif\w*|saic\w*|u\.?t\.?e?|sociedad|cooperativa|asociaci|fundaci|sucesi)\b", re.I)
+
+
 def procesar(emp):
     razon = emp["razon_social"]
     toks = tokens(razon)
+    if toks and not RE_SOCIEDAD.search(razon):
+        # persona humana: el dominio tiene que llevar el apellido (el nombre de pila solo trae homonimos)
+        toks = [toks[-1]]
     if not toks:
         return {"estado": "sin nombre buscable"}
     web = adivinar(toks, razon)
