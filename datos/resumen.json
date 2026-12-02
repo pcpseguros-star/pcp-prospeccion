@@ -1,5 +1,5 @@
 {
- "corrida": "2026-12-01T12:01:34+00:00",
+ "corrida": "2026-12-02T07:05:47+00:00",
  "fuente": "https://cdn.buenosaires.gob.ar/datosabiertos/datasets/ministerio-de-economia-y-finanzas/buenos-aires-compras/bac_anual.csv",
  "filas_en_archivo": 55385,
  "filas_por_etapa": {
@@ -13,7 +13,7 @@
  "adjudicaciones_y_contratos_leidos": 91054,
  "sin_datos_de_llamado": 0,
  "descartados": {},
- "filtro": "todo contrato adjudicado (bienes, servicios y obras), sin minimo de plazo; corrida 2026-12-01",
+ "filtro": "todo contrato adjudicado (bienes, servicios y obras), sin minimo de plazo; corrida 2026-12-02",
  "contratos_que_pasan_el_filtro": 90893,
  "empresas_distintas": 1130,
  "empresas_con_email": 0,
