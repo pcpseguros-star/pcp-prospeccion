@@ -1,31 +1,47 @@
 {
- "fecha": "2026-12-01",
+ "fecha": "2026-12-02",
  "buscadas_en_esta_corrida": 147,
- "con_web": 137,
- "web_confianza_alta": 89,
- "con_email": 106,
- "con_telefono": 125,
- "creditos_tavily_usados": 202,
- "total_en_base": 384,
+ "con_web": 141,
+ "web_confianza_alta": 85,
+ "con_email": 113,
+ "con_telefono": 122,
+ "creditos_tavily_usados": 198,
+ "total_en_base": 531,
  "detalle": [
   {
-   "razon_social": "JUAN CARLOS SAVINO",
-   "web": "",
-   "confianza_web": "",
+   "razon_social": "HT Contenidos SA",
+   "web": "https://grupoht.com.ar/",
+   "confianza_web": "baja",
    "email": "",
    "telefono": "",
-   "como_se_leyo": "sin web encontrada"
+   "como_se_leyo": "web directa + lectura Tavily"
   },
   {
-   "razon_social": "LA MANTOVANA DE SERVICIOS GENERALES S.A.",
-   "web": "",
-   "confianza_web": "",
-   "email": "",
+   "razon_social": "CUARTA COORDENADA SRL",
+   "web": "https://www.copitec.org.ar/",
+   "confianza_web": "baja",
+   "email": "administradora@copitec.org.ar",
+   "telefono": "297357172",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "LABORATORIO DOMINGUEZ S.A.",
+   "web": "https://www.labdominguez.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@labdominguez.com.ar",
+   "telefono": "(5411) 6841-3232",
+   "como_se_leyo": "web directa + lectura Tavily"
+  },
+  {
+   "razon_social": "ALIANCERS SAS",
+   "web": "https://aliancers.com/",
+   "confianza_web": "alta",
+   "email": "info@aliancers.com",
    "telefono": "",
-   "como_se_leyo": "sin web encontrada"
+   "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "NTT DATA ARGENTINA S.A.",
+   "razon_social": "NUCBA SRL",
    "web": "https://tavily.com/",
    "confianza_web": "baja",
    "email": "support@tavily.com",
@@ -33,95 +49,39 @@
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "Stark Solution S.R.L.",
-   "web": "https://www.starksolution.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@starksolution.com.ar",
-   "telefono": "",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "BINIT S.R.L.",
-   "web": "https://binit.tech/",
-   "confianza_web": "alta",
-   "email": "info@binit.tech",
-   "telefono": "",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "ROBERTO LUCAS ARIZA",
-   "web": "https://www.copigmza.org.ar/",
-   "confianza_web": "baja",
-   "email": "info@copigmza.org.ar",
-   "telefono": "+54 0261 4239178",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "ARGUS DIAGNOSTICO MEDICO S.A.",
-   "web": "https://argus.com.ar/",
-   "confianza_web": "alta",
-   "email": "",
-   "telefono": "+541140148900",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "Keko S.A.",
-   "web": "https://kekoar.com/",
-   "confianza_web": "alta",
-   "email": "info@kekoapp.com",
-   "telefono": "715941921",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "SUCESION DE LUIS ALBERTO SUAREZ",
-   "web": "https://w20argentina.com/",
+   "razon_social": "Paulo Emilio Fernandez",
+   "web": "https://indicadores.ar/",
    "confianza_web": "baja",
    "email": "",
    "telefono": "",
    "como_se_leyo": "lectura Tavily"
   },
   {
-   "razon_social": "SUPPLIER ARGENTINA S.A.",
-   "web": "https://www.fostersupplier.com/",
+   "razon_social": "LABORATORIO ECZANE PHARMA, S.A.",
+   "web": "https://eczane.com.ar/",
    "confianza_web": "alta",
-   "email": "info@fostersupplier.com",
-   "telefono": "2545352419",
+   "email": "5263-9727informes@eczane.com.ar",
+   "telefono": "11 5263-9727",
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "STORING INSUMOS MEDICOS S.R.L.",
-   "web": "https://storingmedical.com/",
+   "razon_social": "VALPAFE S.A.",
+   "web": "https://valperargentina.com.ar/",
+   "confianza_web": "media",
+   "email": "valperbosch@gmail.com",
+   "telefono": "11-6406 6999",
+   "como_se_leyo": "lectura Tavily"
+  },
+  {
+   "razon_social": "EDICIONES SANTILLANA S.A.",
+   "web": "https://www.santillana.com.ar/",
    "confianza_web": "alta",
-   "email": "info@storingmedical.com",
-   "telefono": "+54 011 5314 0507",
+   "email": "infoar@santillana.com",
+   "telefono": "2147483630",
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "DROFAST S.R.L.",
-   "web": "https://drofast.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@drofast.com.ar",
-   "telefono": "+54 (011) 2072.0188",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "GRUPO EFIA SRL",
-   "web": "https://grupoefia.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@bioefia.com.ar",
-   "telefono": "11 3898 2245",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "AUDISONIC SA",
-   "web": "https://www.audisonicsa.com.ar/",
-   "confianza_web": "alta",
-   "email": "recepcion@audisonicsa.com.ar",
-   "telefono": "+541148117343",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "ORL MED S.A.",
+   "razon_social": "BIOX S.A.",
    "web": "https://tavily.com/",
    "confianza_web": "baja",
    "email": "support@tavily.com",
@@ -129,124 +89,164 @@
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "FIBERQUIL SRL",
-   "web": "https://fibercomsrl.com.ar/",
-   "confianza_web": "media",
-   "email": "admin@fibercomsrl.com.ar",
-   "telefono": "(0381) 156 3928",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "LOGISTICAL SA",
-   "web": "https://www.globalports.com.ar/",
+   "razon_social": "JUAN MANUEL MOGHAMES",
+   "web": "https://indicadores.ar/",
    "confianza_web": "baja",
-   "email": "info@globalports.com.ar",
-   "telefono": "11 66513444",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "VIA GRAPHIC S.A.",
-   "web": "https://graphicsa.com.ar/",
-   "confianza_web": "alta",
    "email": "",
    "telefono": "",
    "como_se_leyo": "lectura Tavily"
   },
   {
-   "razon_social": "COLCAR MERBUS S.A.",
-   "web": "https://www.colcarmerbus.com.ar/",
+   "razon_social": "LATIN GRAFICA SRL",
+   "web": "https://latingrafica.com.ar/",
    "confianza_web": "alta",
-   "email": "info@colcarmerbus.com.ar",
-   "telefono": "0237-469-9000",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "DATCO S.A.",
-   "web": "https://grupodatco.com/",
-   "confianza_web": "alta",
-   "email": "legales@grupodatco.com",
-   "telefono": "0870-0891",
-   "como_se_leyo": "web directa + lectura Tavily"
-  },
-  {
-   "razon_social": "ARGENTINA MEDICAL PRODUCTS SRL.",
-   "web": "https://equipamiento-medico.net/",
-   "confianza_web": "media",
-   "email": "info@equipamiento-medico.net",
-   "telefono": "26712162",
+   "email": "latinos@latingrafica.com.ar",
+   "telefono": "+5491148674777",
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "FEMANI MEDICAL S.A.",
-   "web": "https://femanimedical.com.ar/",
+   "razon_social": "JAEJ   S.A",
+   "web": "https://jaej.com.ar/",
    "confianza_web": "alta",
-   "email": "administraci%c3%b3n@femani.com.ar",
-   "telefono": "1732055000",
+   "email": "consultas@jaej.com.ar",
+   "telefono": "+54 (011) 4717 1011",
    "como_se_leyo": "web directa"
   },
   {
-   "razon_social": "GRUPO LAS HERAS S.A.",
-   "web": "https://grupolasheras.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@grupolasheras.com.ar",
-   "telefono": "//42728365",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "CAVEGO S.A.",
-   "web": "https://cavego.ar/",
-   "confianza_web": "alta",
-   "email": "cavego@cavego.ar",
-   "telefono": "136975926315",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "VIAJES APOLO S.R.L",
-   "web": "https://www.viajesapolo.com.ar/",
-   "confianza_web": "alta",
-   "email": "reservas@viajesapolo.com.ar",
-   "telefono": "145112319340",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "BENCEN SA",
-   "web": "https://bencen.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@bencen.com.ar",
-   "telefono": "56610231",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "NEXT PRINT S.A.",
-   "web": "https://www.nexprint.com.ar/",
-   "confianza_web": "alta",
-   "email": "ventas@nexprint.com.ar",
-   "telefono": "+54 (358) 470-1207",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "Jabimco S.R.L.",
-   "web": "https://jabimco.com.ar/",
-   "confianza_web": "alta",
-   "email": "info@jabimco.com.ar",
-   "telefono": "(011) 2111-8606",
-   "como_se_leyo": "web directa"
-  },
-  {
-   "razon_social": "Coverline sa",
-   "web": "https://www.coverline.com.ar/",
+   "razon_social": "GRIENSU S.A.",
+   "web": "https://griensu.com/",
    "confianza_web": "alta",
    "email": "",
-   "telefono": "172347073656",
+   "telefono": "23512762",
    "como_se_leyo": "web directa + lectura Tavily"
   },
   {
-   "razon_social": "Universidad Tecnológica Nacional",
+   "razon_social": "Gaston Dib",
+   "web": "https://dib.com.ar/",
+   "confianza_web": "baja",
+   "email": "administracion@dib.com.ar",
+   "telefono": "31536000",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "WIENER LABORATORIOS SAIC",
+   "web": "https://www.fundacionwienerlab.org/",
+   "confianza_web": "alta",
+   "email": "rrey@wiener-lab.com.ar",
+   "telefono": "+54-341-432-9191",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "PLOTEOS SRL",
+   "web": "https://todoploteos.com.ar/",
+   "confianza_web": "alta",
+   "email": "ventas@todoploteos.com.ar",
+   "telefono": "+541154311467",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "ANSELMI INDUSTRIA PUBLICITARIA SACI",
+   "web": "https://www.anselmi.com/",
+   "confianza_web": "alta",
+   "email": "info@anselmi.com",
+   "telefono": "+54 11 5195 1165",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "ALBERTO SCOPESI Y CÍA S.A.",
+   "web": "https://scopesi.com.ar/",
+   "confianza_web": "alta",
+   "email": "info@scopesi.com.ar",
+   "telefono": "695456265804",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "GRUPO 28 S.R.L",
+   "web": "https://grupo-28.com/",
+   "confianza_web": "alta",
+   "email": "ventas@grupo-28.com",
+   "telefono": "984 165 4141",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "MOBEATS S.A.",
+   "web": "https://www.mobeats.io/",
+   "confianza_web": "alta",
+   "email": "sales@mobeats.io",
+   "telefono": "",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "TOTAL PRODUCCIONES SA",
+   "web": "https://totalproducciones.com/",
+   "confianza_web": "alta",
+   "email": "info@totalproducciones.com",
+   "telefono": "11 2721 9130",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "PHILIPS ARGENTINA S.A.",
+   "web": "https://www.philips.com.ar/",
+   "confianza_web": "alta",
+   "email": "csp.argentina@philips.com",
+   "telefono": "33353111",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "PRISAL GROUP S.A.",
    "web": "https://tavily.com/",
    "confianza_web": "baja",
    "email": "support@tavily.com",
    "telefono": "141642829",
    "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "TISER S.A.",
+   "web": "https://www.tiser.com.ar/",
+   "confianza_web": "alta",
+   "email": "ventas@tiser.com.ar",
+   "telefono": "136204211",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "CLINICALTECH S.R.L.",
+   "web": "https://www.clinicaltechsrl.com/",
+   "confianza_web": "alta",
+   "email": "cicala.osvaldo@clinicaltechsrl.com",
+   "telefono": "(0220) 486 8354",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "Asociación Civil Siriri Turismo Rural y Sostenible",
+   "web": "https://camaradeturismo.org.ar/",
+   "confianza_web": "alta",
+   "email": "secretaria@camaradeturismo.org.ar",
+   "telefono": "275576515271",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "Operadora Argentina de Cines S.A.",
+   "web": "https://www.cinepolis.com.ar/",
+   "confianza_web": "media",
+   "email": "",
+   "telefono": "",
+   "como_se_leyo": "lectura Tavily"
+  },
+  {
+   "razon_social": "LABORATORIOS RICHMOND SACIF",
+   "web": "https://richmondlab.com/",
+   "confianza_web": "alta",
+   "email": "info@richmondlab.com",
+   "telefono": "+54 11) 5555-1600",
+   "como_se_leyo": "web directa"
+  },
+  {
+   "razon_social": "ISKOWITZ INSTRUMENTAL SRL",
+   "web": "https://isko.com.ar/",
+   "confianza_web": "media",
+   "email": "info@isko.com.ar",
+   "telefono": "45240153",
+   "como_se_leyo": "web directa + lectura Tavily"
   }
  ]
 }
